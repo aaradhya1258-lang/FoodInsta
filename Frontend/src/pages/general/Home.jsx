@@ -13,14 +13,14 @@ const Home = () => {
       try {
         const [foodRes, saveRes] = await Promise.allSettled([
           axios.get(
-            "http://localhost:3000/api/food",
+            "https://foodinsta-backend.onrender.com/api/food",
             {
               withCredentials: true,
             }
           ),
 
           axios.get(
-            "http://localhost:3000/api/save",
+            "https://foodinsta-backend.onrender.com/api/save",
             {
               withCredentials: true,
             }
@@ -81,7 +81,7 @@ const Home = () => {
   const handleLike = async (item) => {
     try {
       const response = await axios.post(
-        `http://localhost:3000/api/food/${item._id}/like`,
+        `https://foodinsta-backend.onrender.com/api/food/${item._id}/like`,
         {},
         {
           withCredentials: true,
@@ -106,7 +106,7 @@ const Home = () => {
   const handleSave = async (item) => {
     try {
       await axios.post(
-        "http://localhost:3000/api/save",
+        "https://foodinsta-backend.onrender.com/api/save",
         {
           foodId: item._id,
         },
@@ -131,7 +131,7 @@ const Home = () => {
   const handleUnsave = async (item) => {
     try {
       await axios.delete(
-        `http://localhost:3000/api/save/${item._id}`,
+        `https://foodinsta-backend.onrender.com/api/save/${item._id}`,
         {
           withCredentials: true,
         }
@@ -161,7 +161,7 @@ const Home = () => {
     }
 
     const response = await axios.post(
-      "http://localhost:3000/api/cart/add",
+      "https://foodinsta-backend.onrender.com/api/cart/add",
       {
         foodPartner: foodPartnerId,
         food: item._id,
@@ -191,7 +191,7 @@ const Home = () => {
   const handleGetComments = async (foodId) => {
     try {
       const response = await axios.get(
-        `http://localhost:3000/api/food/${foodId}/comments`,
+        `https://foodinsta-backend.onrender.com/api/food/${foodId}/comments`,
         {
           withCredentials: true,
         }
@@ -214,7 +214,7 @@ const Home = () => {
   ) => {
     try {
       const response = await axios.post(
-        `http://localhost:3000/api/food/${foodId}/comments`,
+        `https://foodinsta-backend.onrender.com/api/food/${foodId}/comments`,
         {
           text,
         },
@@ -240,7 +240,7 @@ const Home = () => {
   ) => {
     try {
       await axios.delete(
-        `http://localhost:3000/api/food/${foodId}/comments/${commentId}`,
+        `https://foodinsta-backend.onrender.com/api/food/${foodId}/comments/${commentId}`,
         {
           withCredentials: true,
         }

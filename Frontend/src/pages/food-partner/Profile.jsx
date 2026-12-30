@@ -53,7 +53,7 @@ const Profile = () => {
 
         const partnerResponse =
           await axios.get(
-            `http://localhost:3000/api/food-partner/${id}`,
+            `https://foodinsta-backend.onrender.com/api/food-partner/${id}`,
             {
               withCredentials: true,
             }
@@ -72,7 +72,7 @@ const Profile = () => {
 
         const foodResponse =
           await axios.get(
-            `http://localhost:3000/api/food?partnerId=${id}`,
+            `https://foodinsta-backend.onrender.com/api/food?partnerId=${id}`,
             {
               withCredentials: true,
             }
@@ -118,7 +118,7 @@ const Profile = () => {
         setOrderMessage("");
 
         const response = await axios.post(
-            "http://localhost:3000/api/orders",
+            "https://foodinsta-backend.onrender.com/api/orders",
             {
                 foodPartner: id,
                 foodItems: [
@@ -200,7 +200,7 @@ const Profile = () => {
       const response =
         await axios.patch(
 
-          `http://localhost:3000/api/orders/${orderId}/cancel`,
+          `https://foodinsta-backend.onrender.com/api/orders/${orderId}/cancel`,
 
           {},
 

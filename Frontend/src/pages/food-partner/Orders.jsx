@@ -68,7 +68,7 @@ const Orders = () => {
             setError("");
 
             const response = await axios.get(
-                "http://localhost:3000/api/orders/partner",
+                "https://foodinsta-backend.onrender.com/api/orders/partner",
                 {
                     withCredentials: true,
                 }
@@ -99,7 +99,7 @@ const Orders = () => {
             setUpdatingId(orderId);
 
             const response = await axios.put(
-                `http://localhost:3000/api/orders/${orderId}/status`,
+                `https://foodinsta-backend.onrender.com/api/orders/${orderId}/status`,
                 {
                     status: newStatus,
                 },

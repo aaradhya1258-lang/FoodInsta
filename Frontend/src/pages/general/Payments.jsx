@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "../../styles/payments.css";
 
-const API = "http://localhost:3000";
+const API = "https://foodinsta-backend.onrender.com";
 
 const Payments = () => {
   const [payments, setPayments] = useState([]);

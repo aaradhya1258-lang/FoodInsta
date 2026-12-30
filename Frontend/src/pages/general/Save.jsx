@@ -12,7 +12,7 @@ const Save = () => {
 
     const fetchSavedVideos = async () => {
       try {
-        const response = await axios.get("http://localhost:3000/api/save", {
+        const response = await axios.get("https://foodinsta-backend.onrender.com/api/save", {
           withCredentials: true,
         });
 
@@ -58,7 +58,7 @@ const Save = () => {
   // =============================================
   const handleLike = async (item) => {
     await axios.post(
-      `http://localhost:3000/api/food/${item._id}/like`,
+      `https://foodinsta-backend.onrender.com/api/food/${item._id}/like`,
       {},
       { withCredentials: true }
     );
@@ -66,14 +66,14 @@ const Save = () => {
 
   const handleSave = async (item) => {
     await axios.post(
-      "http://localhost:3000/api/save",
+      "https://foodinsta-backend.onrender.com/api/save",
       { foodId: item._id },
       { withCredentials: true }
     );
   };
 
   const handleUnsave = async (item) => {
-    await axios.delete(`http://localhost:3000/api/save/${item._id}`, {
+    await axios.delete(`https://foodinsta-backend.onrender.com/api/save/${item._id}`, {
       withCredentials: true,
     });
     setSavedVideos((prev) => prev.filter((v) => v._id !== item._id));
@@ -81,7 +81,7 @@ const Save = () => {
 
   const handleGetComments = async (foodId) => {
     const response = await axios.get(
-      `http://localhost:3000/api/food/${foodId}/comments`,
+      `https://foodinsta-backend.onrender.com/api/food/${foodId}/comments`,
       { withCredentials: true }
     );
     return response.data.comments || [];
@@ -89,7 +89,7 @@ const Save = () => {
 
   const handleAddComment = async (foodId, text) => {
     const response = await axios.post(
-      `http://localhost:3000/api/food/${foodId}/comments`,
+      `https://foodinsta-backend.onrender.com/api/food/${foodId}/comments`,
       { text },
       { withCredentials: true }
     );
