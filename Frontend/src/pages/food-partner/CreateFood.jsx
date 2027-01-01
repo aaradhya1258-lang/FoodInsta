@@ -44,6 +44,12 @@ const CreateFood = () => {
             return;
         }
 
+        if (file.size > 100 * 1024 * 1024) {
+        setFileError("Video size must not exceed 100 MB.");
+        setVideoFile(null);
+        return;
+        }
+
         setFileError("");
         setErrorMessage("");
         setVideoFile(file);
@@ -62,6 +68,12 @@ const CreateFood = () => {
         if (!file.type.startsWith("video/")) {
             setFileError("Please drop a valid video file.");
             return;
+        }
+        
+        if (file.size > 100 * 1024 * 1024) {
+        setFileError("Video size must not exceed 100 MB.");
+        setVideoFile(null);
+        return;
         }
 
         setFileError("");
