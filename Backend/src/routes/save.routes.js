@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -7,15 +8,41 @@ const {
   removeSavedVideo,
 } = require("../controllers/save.controller");
 
-// Destructure directly from exports object
-const { authUserMiddleware } = require("../middlewares/auth.middleware");
+const {
+  authUserMiddleware,
+} = require("../middlewares/auth.middleware");
 
-// ================================================
-// ROUTES
-// ================================================
+// ======================================================
+// GET SAVED VIDEOS
+// GET /api/save
+// ======================================================
 
-router.get("/", authUserMiddleware, getSavedVideos);
-router.post("/", authUserMiddleware, addSavedVideo);
-router.delete("/:foodId", authUserMiddleware, removeSavedVideo);
+router.get(
+  "/",
+  authUserMiddleware,
+  getSavedVideos
+);
+
+// ======================================================
+// ADD SAVED VIDEO
+// POST /api/save
+// ======================================================
+
+router.post(
+  "/",
+  authUserMiddleware,
+  addSavedVideo
+);
+
+// ======================================================
+// REMOVE SAVED VIDEO
+// DELETE /api/save/:foodId
+// ======================================================
+
+router.delete(
+  "/:foodId",
+  authUserMiddleware,
+  removeSavedVideo
+);
 
 module.exports = router;
