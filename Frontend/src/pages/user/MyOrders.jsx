@@ -1,191 +1,184 @@
+
 import React, { useEffect, useState } from "react";
 import api from "../../api";
 import "../../styles/upgrade.css";
 
 export default function MyOrders() {
-    const [orders, setOrders] = useState([]);
-    const [loading, setLoading] = useState(true);
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState(null);
 
-    const load = async () => {
-        try {
-            setLoading(true);
+  const loadOrders = async () => {
+    try {
+      setLoading(true);
 
-            const res = await api.get("/orders");
+      const response = await api.get("/orders");
 
-            setOrders(res.data.orders || []);
-        } catch (error) {
-            console.error(
-                "Load Orders Error:",
-                error.response?.data || error.message
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
+      const data = response.data;
 
-    useEffect(() => {
-        load();
-    }, []);
+      setOrders(
+        Array.isArray(data)
+          ? data
+          : data?.orders || data?.data || []
+      );
+    } catch (error) {
+      console.error(
+        "Load orders error:",
+        error.response?.data || error.message
+      );
 
-    const cancel = async (id) => {
-        try {
-            await api.put(`/orders/${id}/cancel`);
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-            await load();
-        } catch (error) {
-            alert(
-                error.response?.data?.message ||
-                "Unable to cancel"
-            );
-        }
-    };
+  useEffect(() => {
+    loadOrders();
+  }, []);
 
-    if (loading) {
-        return (
-            <div className="upgrade-page">
-                <div className="upgrade-card">
-                    Loading orders...
-                </div>
-            </div>
-        );
+  const cancelOrder = async (id) => {
+    if (!window.confirm("Are you sure you want to cancel this order?")) {
+      return;
     }
 
+    try {
+      setCancellingId(id);
+
+      await api.patch(`/orders/${id}/cancel`);
+
+      await loadOrders();
+
+      alert("Order cancelled successfully.");
+    } catch (error) {
+      console.error(
+        "Cancel order error:",
+        error.response?.data || error.message
+      );
+
+      alert(
+        error.response?.data?.message ||
+          "Unable to cancel the order."
+      );
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
+  const statuses = [
+    "pending",
+    "confirmed",
+    "preparing",
+    "ready",
+    "completed",
+  ];
+
+  if (loading) {
     return (
-        <div className="upgrade-page">
-
-            <div className="upgrade-head">
-
-                <h1>
-                    My Orders
-                </h1>
-
-                <button onClick={load}>
-                    Refresh
-                </button>
-
-            </div>
-
-            {!orders.length ? (
-                <div className="upgrade-card">
-                    No orders yet.
-                </div>
-            ) : (
-                orders.map((order) => (
-
-                    <div
-                        className="upgrade-card order-card"
-                        key={order._id}
-                    >
-
-                        <div>
-                            <h3>
-                                {order.foodPartner?.name ||
-                                    "Restaurant"}
-                            </h3>
-
-                            <p>
-                                {new Date(
-                                    order.createdAt
-                                ).toLocaleString("en-IN")}
-                            </p>
-                        </div>
-
-                        <span
-                            className={`status ${order.status}`}
-                        >
-                            {order.status}
-                        </span>
-
-                        <p>
-                            {order.foodItems?.map(
-                                (item, index) => (
-                                    <span
-                                        key={
-                                            item.food?._id ||
-                                            index
-                                        }
-                                    >
-                                        {item.food?.name ||
-                                            "Food Item"}{" "}
-                                        × {item.quantity}
-                                        &nbsp;
-                                    </span>
-                                )
-                            )}
-                        </p>
-
-                        <h3>
-                            ₹
-                            {Number(
-                                order.totalAmount || 0
-                            ).toFixed(2)}
-                        </h3>
-
-                        <div className="timeline">
-
-                            {[
-                                "pending",
-                                "confirmed",
-                                "preparing",
-                                "ready",
-                                "completed",
-                            ].map((status) => {
-
-                                const statuses = [
-                                    "pending",
-                                    "confirmed",
-                                    "preparing",
-                                    "ready",
-                                    "completed",
-                                ];
-
-                                const currentIndex =
-                                    statuses.indexOf(
-                                        order.status
-                                    );
-
-                                const statusIndex =
-                                    statuses.indexOf(
-                                        status
-                                    );
-
-                                const isDone =
-                                    order.status !==
-                                        "cancelled" &&
-                                    currentIndex >=
-                                        statusIndex;
-
-                                return (
-                                    <span
-                                        key={status}
-                                        className={
-                                            isDone
-                                                ? "done"
-                                                : ""
-                                        }
-                                    >
-                                        {status}
-                                    </span>
-                                );
-                            })}
-
-                        </div>
-
-                        {order.status === "pending" && (
-                            <button
-                                onClick={() =>
-                                    cancel(order._id)
-                                }
-                            >
-                                Cancel Order
-                            </button>
-                        )}
-
-                    </div>
-
-                ))
-            )}
-
+      <div className="upgrade-page">
+        <div className="upgrade-card">
+          Loading orders...
         </div>
+      </div>
     );
+  }
+
+  return (
+    <div className="upgrade-page">
+      <div className="upgrade-head">
+        <h1>My Orders</h1>
+
+        <button onClick={loadOrders}>
+          Refresh
+        </button>
+      </div>
+
+      {!orders.length ? (
+        <div className="upgrade-card">
+          <h2>No orders yet.</h2>
+          <p>Your orders will appear here.</p>
+        </div>
+      ) : (
+        orders.map((order) => {
+          const currentStatus = String(
+            order.status || ""
+          ).toLowerCase();
+
+          const currentIndex = statuses.indexOf(currentStatus);
+
+          return (
+            <div
+              className="upgrade-card order-card"
+              key={order._id}
+            >
+              <div>
+                <h3>
+                  {order.foodPartner?.name || "Restaurant"}
+                </h3>
+
+                <p>
+                  {order.createdAt
+                    ? new Date(order.createdAt).toLocaleString(
+                        "en-IN"
+                      )
+                    : "Date unavailable"}
+                </p>
+              </div>
+
+              <span className={`status ${currentStatus}`}>
+                {currentStatus || "Unknown"}
+              </span>
+
+              <p>
+                {(order.foodItems || []).map((item, index) => (
+                  <span key={item.food?._id || index}>
+                    {item.food?.name || "Food Item"} ×{" "}
+                    {item.quantity}
+                    {" "}
+                  </span>
+                ))}
+              </p>
+
+              <h3>
+                ₹
+                {Number(order.totalAmount || 0).toFixed(2)}
+              </h3>
+
+              <div className="timeline">
+                {statuses.map((status, index) => {
+                  const isDone =
+                    currentStatus !== "cancelled" &&
+                    currentIndex >= index;
+
+                  return (
+                    <span
+                      key={status}
+                      className={isDone ? "done" : ""}
+                    >
+                      {status}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {currentStatus === "cancelled" && (
+                <p>Order cancelled.</p>
+              )}
+
+              {currentStatus === "pending" && (
+                <button
+                  disabled={cancellingId === order._id}
+                  onClick={() => cancelOrder(order._id)}
+                >
+                  {cancellingId === order._id
+                    ? "Cancelling..."
+                    : "Cancel Order"}
+                </button>
+              )}
+            </div>
+          );
+        })
+      )}
+    </div>
+  );
 }

@@ -1,13 +1,6 @@
-
-import React, {
-  useEffect,
-  useState,
-} from "react";
-
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-
 import api from "../../api";
-
 import "../../styles/profile.css";
 
 const Profile = () => {
@@ -20,12 +13,7 @@ const Profile = () => {
   const [orderingFood, setOrderingFood] = useState(null);
   const [cancellingOrder, setCancellingOrder] = useState(null);
   const [orderMessage, setOrderMessage] = useState("");
-
   const [placedOrders, setPlacedOrders] = useState({});
-
-  // =============================================
-  // FETCH PROFILE DATA
-  // =============================================
 
   useEffect(() => {
     let isMounted = true;
@@ -36,36 +24,28 @@ const Profile = () => {
           throw new Error("Food partner ID is missing.");
         }
 
-        // FETCH FOOD PARTNER
-        const partnerResponse = await api.get(
-          `/food-partner/${id}`
-        );
+        const [partnerResponse, foodResponse] = await Promise.all([
+          api.get(`/food-partner/${id}`),
+          api.get(`/food?partnerId=${encodeURIComponent(id)}`),
+        ]);
 
         const partnerData =
           partnerResponse.data.foodPartner ||
           partnerResponse.data;
 
+        const foods = foodResponse.data.foodItems || [];
+
         if (!partnerData?._id) {
           throw new Error("Invalid food partner response.");
         }
-
-        // FETCH FOOD ITEMS
-        const foodResponse = await api.get(
-          `/food?partnerId=${encodeURIComponent(id)}`
-        );
-
-        const foods =
-          foodResponse.data.foodItems || [];
 
         if (isMounted) {
           setPartner(partnerData);
           setFoodItems(Array.isArray(foods) ? foods : []);
         }
-
       } catch (error) {
         console.error(
           "Profile fetch error:",
-          error.response?.status,
           error.response?.data || error.message
         );
 
@@ -73,7 +53,6 @@ const Profile = () => {
           setPartner(null);
           setFoodItems([]);
         }
-
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -86,34 +65,23 @@ const Profile = () => {
     return () => {
       isMounted = false;
     };
-
   }, [id]);
-
-
-  // =============================================
-  // CREATE ORDER
-  // =============================================
 
   const handleOrder = async (food) => {
     try {
       setOrderingFood(food._id);
       setOrderMessage("");
 
-      const response = await api.post(
-        "/orders",
-        {
-          foodPartner: id,
-          foodItems: [
-            {
-              food: food._id,
-              quantity: 1,
-            },
-          ],
-          paymentMethod: "cod",
-        }
-      );
-
-      console.log("Order created:", response.data);
+      const response = await api.post("/orders", {
+        foodPartner: id,
+        foodItems: [
+          {
+            food: food._id,
+            quantity: 1,
+          },
+        ],
+        paymentMethod: "cod",
+      });
 
       const createdOrder = response.data.order;
 
@@ -127,7 +95,6 @@ const Profile = () => {
       setOrderMessage(
         `Order placed successfully for ${food.name}!`
       );
-
     } catch (error) {
       console.error(
         "Order Error:",
@@ -138,49 +105,29 @@ const Profile = () => {
         error.response?.data?.message ||
         "Unable to place order."
       );
-
     } finally {
       setOrderingFood(null);
     }
   };
 
-
-  // =============================================
-  // CANCEL ORDER
-  // =============================================
-
   const handleCancelOrder = async (foodId) => {
     const orderId = placedOrders[foodId];
 
-    if (!orderId) {
-      return;
-    }
+    if (!orderId) return;
 
     try {
       setCancellingOrder(orderId);
       setOrderMessage("");
 
-      const response = await api.patch(
-        `/orders/${orderId}/cancel`,
-        {}
-      );
-
-      console.log("Order cancelled:", response.data);
+      await api.patch(`/orders/${orderId}/cancel`);
 
       setPlacedOrders((previousOrders) => {
-        const updatedOrders = {
-          ...previousOrders,
-        };
-
+        const updatedOrders = { ...previousOrders };
         delete updatedOrders[foodId];
-
         return updatedOrders;
       });
 
-      setOrderMessage(
-        "Order cancelled successfully."
-      );
-
+      setOrderMessage("Order cancelled successfully.");
     } catch (error) {
       console.error(
         "Cancel Order Error:",
@@ -191,16 +138,10 @@ const Profile = () => {
         error.response?.data?.message ||
         "Unable to cancel order."
       );
-
     } finally {
       setCancellingOrder(null);
     }
   };
-
-
-  // =============================================
-  // LOADING
-  // =============================================
 
   if (loading) {
     return (
@@ -212,11 +153,6 @@ const Profile = () => {
     );
   }
 
-
-  // =============================================
-  // PARTNER NOT FOUND
-  // =============================================
-
   if (!partner) {
     return (
       <div className="profile-page">
@@ -227,20 +163,10 @@ const Profile = () => {
     );
   }
 
-
-  // =============================================
-  // PAGE
-  // =============================================
-
   return (
     <div className="profile-page">
-
-      {/* PROFILE HEADER */}
-
       <div className="profile-header">
-
         <div className="profile-meta">
-
           <div className="profile-avatar">
             <img
               src={partner.profileImage}
@@ -250,7 +176,6 @@ const Profile = () => {
           </div>
 
           <div className="profile-info">
-
             <h1 className="profile-business">
               {partner.name || "Food Partner"}
             </h1>
@@ -258,79 +183,49 @@ const Profile = () => {
             <p className="profile-address">
               {partner.address || "Address not available"}
             </p>
-
           </div>
-
         </div>
 
-
-        {/* STATS */}
-
         <div className="profile-stats">
-
           <div className="profile-stat">
-
             <span className="profile-stat-label">
               Total meals
             </span>
-
             <span className="profile-stat-value">
               {partner.totalMeals ?? 0}
             </span>
-
           </div>
 
           <div className="profile-stat">
-
             <span className="profile-stat-label">
               Customers served
             </span>
-
             <span className="profile-stat-value">
               {partner.customersServed ?? 0}
             </span>
-
           </div>
-
         </div>
-
       </div>
 
-
-      {/* ORDER MESSAGE */}
-
       {orderMessage && (
-        <p className="order-message">
+        <p className="order-message" role="status">
           {orderMessage}
         </p>
       )}
 
-
-      {/* FOOD ITEMS */}
-
       {foodItems.length > 0 ? (
-
         <div className="profile-grid">
-
           {foodItems.map((food) => {
-
             const orderId = placedOrders[food._id];
 
-            const isOrdering =
-              orderingFood === food._id;
-
-            const isCancelling =
-              cancellingOrder === orderId;
+            const isOrdering = orderingFood === food._id;
+            const isCancelling = cancellingOrder === orderId;
 
             return (
-
               <div
                 key={food._id}
                 className="profile-grid-item"
               >
-
-                {/* VIDEO */}
-
                 {food.video && (
                   <video
                     className="profile-grid-video"
@@ -341,32 +236,19 @@ const Profile = () => {
                   />
                 )}
 
-
-                {/* FOOD INFORMATION */}
-
                 <div className="profile-food-info">
-
-                  <h3>
-                    {food.name || "Food Item"}
-                  </h3>
+                  <h3>{food.name || "Food Item"}</h3>
 
                   <p>
                     {food.description ||
                       "No description available."}
                   </p>
 
-
-                  {/* FOOD PRICE */}
-
                   <p className="food-price">
                     ₹{Number(food.price || 0).toFixed(2)}
                   </p>
 
-
-                  {/* ORDER ACTIONS */}
-
                   <div className="food-order-actions">
-
                     {!orderId && (
                       <button
                         className="order-now-btn"
@@ -392,26 +274,17 @@ const Profile = () => {
                           : "Cancel Order"}
                       </button>
                     )}
-
                   </div>
-
                 </div>
-
               </div>
-
             );
           })}
-
         </div>
-
       ) : (
-
         <p className="profile-empty">
           No food item available.
         </p>
-
       )}
-
     </div>
   );
 };

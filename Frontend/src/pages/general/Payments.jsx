@@ -1,55 +1,55 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../api";
 import "../../styles/payments.css";
-
-const API = "https://foodinsta-backend.onrender.com";
 
 const Payments = () => {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
+    const fetchPayments = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/payments");
+
+        const data = response.data;
+
+        if (Array.isArray(data)) {
+          setPayments(data);
+        } else if (Array.isArray(data.payments)) {
+          setPayments(data.payments);
+        } else if (Array.isArray(data.data)) {
+          setPayments(data.data);
+        } else {
+          setPayments([]);
+        }
+      } catch (err) {
+        console.error(
+          "Payment fetch error:",
+          err.response?.data || err.message
+        );
+
+        setError(
+          err.response?.data?.message ||
+          "Unable to load payment history."
+        );
+
+        setPayments([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchPayments();
   }, []);
-
-  const fetchPayments = async () => {
-    try {
-      setLoading(true);
-
-      const response = await axios.get(
-        `${API}/api/payments`,
-        {
-          withCredentials: true,
-        }
-      );
-
-      const data = response.data;
-
-      if (Array.isArray(data)) {
-        setPayments(data);
-      } else if (Array.isArray(data.payments)) {
-        setPayments(data.payments);
-      } else if (Array.isArray(data.data)) {
-        setPayments(data.data);
-      } else {
-        setPayments([]);
-      }
-    } catch (error) {
-      console.error(
-        "Payment fetch error:",
-        error.response?.data || error.message
-      );
-
-      setPayments([]);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const getStatusClass = (status) => {
     const value = String(status || "").toLowerCase();
 
-    if (value === "paid" || value === "success" || value === "successful") {
+    if (["paid", "success", "successful"].includes(value)) {
       return "payment-status success";
     }
 
@@ -71,21 +71,13 @@ const Payments = () => {
   const getStatusText = (status) => {
     const value = String(status || "").toLowerCase();
 
-    if (value === "paid" || value === "success" || value === "successful") {
+    if (["paid", "success", "successful"].includes(value)) {
       return "✓ Paid";
     }
 
-    if (value === "pending") {
-      return "◷ Pending";
-    }
-
-    if (value === "failed") {
-      return "✕ Failed";
-    }
-
-    if (value === "refunded") {
-      return "↩ Refunded";
-    }
+    if (value === "pending") return "◷ Pending";
+    if (value === "failed") return "✕ Failed";
+    if (value === "refunded") return "↩ Refunded";
 
     return status || "Unknown";
   };
@@ -123,11 +115,9 @@ const Payments = () => {
       payment.order?.id ||
       payment.order;
 
-    if (!order) {
-      return "N/A";
-    }
-
-    return String(order).slice(-8).toUpperCase();
+    return order
+      ? String(order).slice(-8).toUpperCase()
+      : "N/A";
   };
 
   const getDate = (payment) => {
@@ -136,11 +126,15 @@ const Payments = () => {
       payment.date ||
       payment.paidAt;
 
-    if (!date) {
+    if (!date) return "N/A";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
       return "N/A";
     }
 
-    return new Date(date).toLocaleDateString("en-IN", {
+    return parsedDate.toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -152,9 +146,7 @@ const Payments = () => {
       <div className="payments-page">
         <div className="payments-loading">
           <div className="payments-spinner"></div>
-
           <h2>Loading Payments</h2>
-
           <p>Please wait...</p>
         </div>
       </div>
@@ -167,9 +159,7 @@ const Payments = () => {
 
         <div className="payments-header">
           <div>
-            <p className="payments-small-title">
-              FOODIE
-            </p>
+            <p className="payments-small-title">FOODIE</p>
 
             <h1>Payments</h1>
 
@@ -180,10 +170,7 @@ const Payments = () => {
 
           <div className="payment-count-card">
             <strong>{payments.length}</strong>
-
-            <span>
-              Transactions
-            </span>
+            <span>Transactions</span>
           </div>
         </div>
 
@@ -192,19 +179,18 @@ const Payments = () => {
           <div className="payments-section-header">
             <div>
               <h2>Payment History</h2>
-
-              <p>
-                Your recent Foodie transactions.
-              </p>
+              <p>Your recent Foodie transactions.</p>
             </div>
           </div>
 
-          {payments.length === 0 ? (
+          {error ? (
             <div className="payments-empty">
-
-              <div className="payments-empty-icon">
-                💳
-              </div>
+              <h2>Unable to Load Payments</h2>
+              <p>{error}</p>
+            </div>
+          ) : payments.length === 0 ? (
+            <div className="payments-empty">
+              <div className="payments-empty-icon">💳</div>
 
               <h2>No Payments Yet</h2>
 
@@ -212,7 +198,6 @@ const Payments = () => {
                 Your payment transactions will appear
                 here after you place an order.
               </p>
-
             </div>
           ) : (
             <div className="payment-list">
@@ -224,74 +209,43 @@ const Payments = () => {
                 >
 
                   <div className="payment-main">
-
-                    <div className="payment-icon">
-                      💳
-                    </div>
+                    <div className="payment-icon">💳</div>
 
                     <div className="payment-info">
-
-                      <h3>
-                        Payment #{index + 1}
-                      </h3>
+                      <h3>Payment #{index + 1}</h3>
 
                       <p>
-                        Order #
-                        {getOrderId(payment)}
+                        Order #{getOrderId(payment)}
                       </p>
-
                     </div>
-
                   </div>
 
                   <div className="payment-details">
 
                     <div className="payment-detail">
-
-                      <span>
-                        Amount
-                      </span>
-
+                      <span>Amount</span>
                       <strong>
                         ₹{Number(getAmount(payment)).toFixed(0)}
                       </strong>
-
                     </div>
 
                     <div className="payment-detail">
-
-                      <span>
-                        Method
-                      </span>
-
+                      <span>Method</span>
                       <strong className="method-text">
                         {getPaymentMethod(payment)}
                       </strong>
-
                     </div>
 
                     <div className="payment-detail">
-
-                      <span>
-                        Transaction ID
-                      </span>
-
+                      <span>Transaction ID</span>
                       <strong className="transaction-id">
                         {getTransactionId(payment)}
                       </strong>
-
                     </div>
 
                     <div className="payment-detail">
-
-                      <span>
-                        Date
-                      </span>
-
-                      <strong>
-                        {getDate(payment)}
-                      </strong>
-
+                      <span>Date</span>
+                      <strong>{getDate(payment)}</strong>
                     </div>
 
                   </div>
@@ -299,13 +253,11 @@ const Payments = () => {
                   <div>
                     <span
                       className={getStatusClass(
-                        payment.paymentStatus ||
-                        payment.status
+                        payment.paymentStatus || payment.status
                       )}
                     >
                       {getStatusText(
-                        payment.paymentStatus ||
-                        payment.status
+                        payment.paymentStatus || payment.status
                       )}
                     </span>
                   </div>

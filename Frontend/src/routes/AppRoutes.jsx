@@ -1,3 +1,4 @@
+
 import React from "react";
 
 import {
@@ -6,97 +7,63 @@ import {
   Routes,
 } from "react-router-dom";
 
+import UserRegister from "../pages/auth/UserRegister";
+import ChooseRegister from "../pages/auth/ChooseRegister";
+import UserLogin from "../pages/auth/UserLogin";
+import FoodPartnerRegister from "../pages/auth/FoodPartnerRegister";
+import FoodPartnerLogin from "../pages/auth/FoodPartnerLogin";
 
-import UserRegister
-  from "../pages/auth/UserRegister";
-
-import ChooseRegister
-  from "../pages/auth/ChooseRegister";
-
-import UserLogin
-  from "../pages/auth/UserLogin";
-
-import FoodPartnerRegister
-  from "../pages/auth/FoodPartnerRegister";
-
-import FoodPartnerLogin
-  from "../pages/auth/FoodPartnerLogin";
-
-
-import Home
-  from "../pages/general/Home";
-
-import Save
-  from "../pages/general/Save";
-
-
-import BottomNav
-  from "../components/BottomNav";
-
-
-import CreateFood
-  from "../pages/food-partner/CreateFood";
-
-import Profile
-  from "../pages/food-partner/Profile";
-
-import Orders
-  from "../pages/food-partner/Orders";
-import Cart from "../pages/user/Cart";
-import MyOrders from "../pages/user/MyOrders";
-import Explore from "../pages/explore/Explore";
-import AdminDashboard from "../pages/admin/AdminDashboard";
+import Home from "../pages/general/Home";
+import Save from "../pages/general/Save";
 import Reviews from "../pages/general/Reviews";
 import Payments from "../pages/general/Payments";
+
+import BottomNav from "../components/BottomNav";
+
+import CreateFood from "../pages/food-partner/CreateFood";
+import Profile from "../pages/food-partner/Profile";
+import Orders from "../pages/food-partner/Orders";
+
+import Cart from "../pages/user/Cart";
+import MyOrders from "../pages/user/MyOrders";
 import Notifications from "../pages/user/Notifications";
 
+import Explore from "../pages/explore/Explore";
+import AdminDashboard from "../pages/admin/AdminDashboard";
 
 const AppRoutes = () => {
-
   return (
-
     <Router>
-
       <Routes>
 
-
-        {/* =========================================
-            AUTH
-        ========================================= */}
+        {/* AUTH */}
 
         <Route
           path="/register"
           element={<ChooseRegister />}
         />
 
-
         <Route
           path="/user/register"
           element={<UserRegister />}
         />
-
 
         <Route
           path="/user/login"
           element={<UserLogin />}
         />
 
-
         <Route
           path="/food-partner/register"
           element={<FoodPartnerRegister />}
         />
-
 
         <Route
           path="/food-partner/login"
           element={<FoodPartnerLogin />}
         />
 
-
-        {/* =========================================
-            HOME
-        ========================================= */}
+        {/* HOME */}
 
         <Route
           path="/"
@@ -108,10 +75,7 @@ const AppRoutes = () => {
           }
         />
 
-
-        {/* =========================================
-            SAVE PAGE
-        ========================================= */}
+        {/* GENERAL PAGES */}
 
         <Route
           path="/save"
@@ -123,58 +87,65 @@ const AppRoutes = () => {
           }
         />
 
+        <Route
+          path="/explore"
+          element={<Explore />}
+        />
 
-        <Route path="/explore" element={<Explore />} />
+        <Route
+          path="/reviews"
+          element={<Reviews />}
+        />
 
-        <Route path="/cart" element={<Cart />} />
+        <Route
+          path="/payments"
+          element={<Payments />}
+        />
 
-        <Route path="/orders" element={<MyOrders />} />
+        {/* USER PAGES */}
 
-        <Route path="/admin" element={<AdminDashboard />} />
+        <Route
+          path="/cart"
+          element={<Cart />}
+        />
 
-        <Route path="/reviews" element={<Reviews />} />
+        <Route
+          path="/orders"
+          element={<MyOrders />}
+        />
 
-        <Route path="/payments" element={<Payments />} />
+        <Route
+          path="/notifications"
+          element={<Notifications />}
+        />
 
-        <Route path="/notifications" element={<Notifications />} />
+        {/* ADMIN */}
 
-        {/* =========================================
-            CREATE FOOD
-        ========================================= */}
+        <Route
+          path="/admin"
+          element={<AdminDashboard />}
+        />
+
+        {/* FOOD PARTNER */}
 
         <Route
           path="/create-food"
           element={<CreateFood />}
         />
 
-
-        {/* =========================================
-            FOOD PARTNER PROFILE
-        ========================================= */}
+        <Route
+          path="/food-partner/orders"
+          element={<Orders />}
+        />
 
         <Route
           path="/food-partner/:id"
           element={<Profile />}
         />
 
-
-        {/* =========================================
-            FOOD PARTNER ORDERS
-        ========================================= */}
-
-        <Route
-          path="/food-partner/orders"
-          element={<Orders />}
-        />
-
-
       </Routes>
-
     </Router>
-
   );
-
 };
-
 
 export default AppRoutes;

@@ -1,5 +1,6 @@
+
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../api";
 import ReelFeed from "../../components/ReelFeed";
 
 const Save = () => {
@@ -12,14 +13,17 @@ const Save = () => {
 
     const fetchSavedVideos = async () => {
       try {
-        const response = await axios.get("https://foodinsta-backend.onrender.com/api/save", {
-          withCredentials: true,
-        });
+        const response = await api.get("/save");
 
         const saves = response.data.savedFoods || [];
 
         const foods = saves
-          .filter((save) => save.food && save.food._id && save.food.video)
+          .filter(
+            (save) =>
+              save.food &&
+              save.food._id &&
+              save.food.video
+          )
           .map((save) => ({
             ...save.food,
             isSaved: true,
@@ -31,12 +35,20 @@ const Save = () => {
           setErrorMessage("");
         }
       } catch (error) {
-        console.error("Error fetching saved videos:", error);
+        console.error(
+          "Error fetching saved videos:",
+          error.response?.data || error.message
+        );
+
         if (isMounted) {
           if (error.response?.status === 401) {
-            setErrorMessage("Please login to view your saved videos.");
+            setErrorMessage(
+              "Please login to view your saved videos."
+            );
           } else {
-            setErrorMessage("Failed to load saved videos. Check your server connection.");
+            setErrorMessage(
+              "Failed to load saved videos. Check your server connection."
+            );
           }
         }
       } finally {
@@ -53,52 +65,85 @@ const Save = () => {
     };
   }, []);
 
-  // =============================================
-  // ACTION HANDLERS
-  // =============================================
+  // LIKE FOOD
   const handleLike = async (item) => {
-    await axios.post(
-      `https://foodinsta-backend.onrender.com/api/food/${item._id}/like`,
-      {},
-      { withCredentials: true }
-    );
+    try {
+      await api.post(`/food/${item._id}/like`, {});
+    } catch (error) {
+      console.error(
+        "Like error:",
+        error.response?.data || error.message
+      );
+    }
   };
 
+  // SAVE FOOD
   const handleSave = async (item) => {
-    await axios.post(
-      "https://foodinsta-backend.onrender.com/api/save",
-      { foodId: item._id },
-      { withCredentials: true }
-    );
+    try {
+      await api.post("/save", {
+        foodId: item._id,
+      });
+    } catch (error) {
+      console.error(
+        "Save error:",
+        error.response?.data || error.message
+      );
+    }
   };
 
+  // UNSAVE FOOD
   const handleUnsave = async (item) => {
-    await axios.delete(`https://foodinsta-backend.onrender.com/api/save/${item._id}`, {
-      withCredentials: true,
-    });
-    setSavedVideos((prev) => prev.filter((v) => v._id !== item._id));
+    try {
+      await api.delete(`/save/${item._id}`);
+
+      setSavedVideos((prev) =>
+        prev.filter((video) => video._id !== item._id)
+      );
+    } catch (error) {
+      console.error(
+        "Unsave error:",
+        error.response?.data || error.message
+      );
+    }
   };
 
+  // GET COMMENTS
   const handleGetComments = async (foodId) => {
-    const response = await axios.get(
-      `https://foodinsta-backend.onrender.com/api/food/${foodId}/comments`,
-      { withCredentials: true }
-    );
-    return response.data.comments || [];
+    try {
+      const response = await api.get(
+        `/food/${foodId}/comments`
+      );
+
+      return response.data.comments || [];
+    } catch (error) {
+      console.error(
+        "Get comments error:",
+        error.response?.data || error.message
+      );
+
+      return [];
+    }
   };
 
+  // ADD COMMENT
   const handleAddComment = async (foodId, text) => {
-    const response = await axios.post(
-      `https://foodinsta-backend.onrender.com/api/food/${foodId}/comments`,
-      { text },
-      { withCredentials: true }
-    );
-    return response.data.comment;
+    try {
+      const response = await api.post(
+        `/food/${foodId}/comments`,
+        { text }
+      );
+
+      return response.data.comment;
+    } catch (error) {
+      console.error(
+        "Add comment error:",
+        error.response?.data || error.message
+      );
+
+      throw error;
+    }
   };
 
-  // =============================================
-  // RENDER
-  // =============================================
   if (loading) {
     return (
       <div

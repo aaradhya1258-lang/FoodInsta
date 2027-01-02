@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-import "../../styles/reviews.css";
 
-const API = "https://foodinsta-backend.onrender.com";
+import React, { useEffect, useState } from "react";
+import api from "../../api";
+import "../../styles/reviews.css";
 
 const Reviews = () => {
   const [orders, setOrders] = useState([]);
@@ -46,8 +45,8 @@ const Reviews = () => {
       const config = getAuthConfig();
 
       const [ordersResponse, reviewsResponse] = await Promise.all([
-        axios.get(`${API}/api/orders`, config),
-        axios.get(`${API}/api/reviews`, config),
+        api.get("/orders", config),
+        api.get("/reviews", config),
       ]);
 
       console.log("ORDERS API RESPONSE:", ordersResponse.data);
@@ -64,14 +63,6 @@ const Reviews = () => {
       setOrders(orderData);
       setReviews(reviewData);
 
-      console.log("ALL ORDERS:", orderData);
-
-      console.log(
-        "COMPLETED ORDERS:",
-        orderData.filter(
-          (order) => order.status?.toLowerCase() === "completed"
-        )
-      );
     } catch (error) {
       console.error(
         "Reviews page error:",
@@ -249,17 +240,17 @@ const Reviews = () => {
 
       console.log("Submitting review:", {
         orderId: selectedOrder._id,
-        foodId: foodId,
-        rating: rating,
+        foodId,
+        rating,
         text: comment.trim(),
       });
 
-      await axios.post(
-        `${API}/api/reviews`,
+      await api.post(
+        "/reviews",
         {
           orderId: selectedOrder._id,
-          foodId: foodId,
-          rating: rating,
+          foodId,
+          rating,
           text: comment.trim(),
         },
         config
@@ -273,6 +264,7 @@ const Reviews = () => {
       setComment("");
 
       await loadReviewsPage();
+
     } catch (error) {
       console.error(
         "Submit review error:",
@@ -281,7 +273,7 @@ const Reviews = () => {
 
       alert(
         error.response?.data?.message ||
-          "Unable to submit review. Please try again."
+        "Unable to submit review. Please try again."
       );
     } finally {
       setSubmitting(false);
@@ -321,7 +313,6 @@ const Reviews = () => {
 
           <div className="reviews-count">
             <strong>{reviews.length}</strong>
-
             <span>Total Reviews</span>
           </div>
         </div>
@@ -357,7 +348,6 @@ const Reviews = () => {
             <div className="review-orders">
 
               {completedOrders.map((order) => {
-
                 const items = getOrderItems(order);
 
                 return (
@@ -401,9 +391,7 @@ const Reviews = () => {
                           </div>
 
                           <div>
-                            <strong>
-                              Order Items
-                            </strong>
+                            <strong>Order Items</strong>
 
                             <p>
                               Completed food order
@@ -413,19 +401,12 @@ const Reviews = () => {
                         </div>
                       ) : (
                         items.map((item, index) => {
-
-                          const foodId =
-                            getFoodId(item);
-
-                          const image =
-                            getFoodImage(item);
+                          const foodId = getFoodId(item);
+                          const image = getFoodImage(item);
 
                           const reviewed =
                             foodId &&
-                            isOrderReviewed(
-                              order._id,
-                              foodId
-                            );
+                            isOrderReviewed(order._id, foodId);
 
                           return (
                             <div
@@ -450,16 +431,13 @@ const Reviews = () => {
                               )}
 
                               <div className="review-food-info">
-
                                 <strong>
                                   {getFoodName(item)}
                                 </strong>
 
                                 <p>
-                                  Quantity:{" "}
-                                  {item.quantity || 1}
+                                  Quantity: {item.quantity || 1}
                                 </p>
-
                               </div>
 
                               {reviewed ? (
@@ -470,10 +448,7 @@ const Reviews = () => {
                                 <button
                                   className="write-review-btn"
                                   onClick={() =>
-                                    handleOpenReview(
-                                      order,
-                                      item
-                                    )
+                                    handleOpenReview(order, item)
                                   }
                                 >
                                   ⭐ Review
@@ -488,18 +463,13 @@ const Reviews = () => {
                     </div>
 
                     <div className="review-order-bottom">
-
                       <div className="review-order-total">
                         <span>Total</span>
 
                         <strong>
-                          ₹
-                          {Number(
-                            order.totalAmount || 0
-                          )}
+                          ₹{Number(order.totalAmount || 0)}
                         </strong>
                       </div>
-
                     </div>
 
                   </div>
@@ -515,7 +485,6 @@ const Reviews = () => {
           <section className="my-reviews-section">
 
             <div className="reviews-section-header">
-
               <div>
                 <h2>My Reviews</h2>
 
@@ -523,13 +492,11 @@ const Reviews = () => {
                   Your previously submitted reviews.
                 </p>
               </div>
-
             </div>
 
             <div className="my-reviews-list">
 
               {reviews.map((review, index) => (
-
                 <div
                   className="my-review-card"
                   key={review._id || index}
@@ -539,17 +506,11 @@ const Reviews = () => {
 
                     <div className="stars">
                       {"★".repeat(
-                        Number(review.rating || 0)
+                        Math.min(5, Math.max(0, Number(review.rating) || 0))
                       )}
 
                       {"☆".repeat(
-                        Math.max(
-                          0,
-                          5 -
-                            Number(
-                              review.rating || 0
-                            )
-                        )
+                        5 - Math.min(5, Math.max(0, Number(review.rating) || 0))
                       )}
                     </div>
 
@@ -570,7 +531,6 @@ const Reviews = () => {
                   </p>
 
                 </div>
-
               ))}
 
             </div>
@@ -581,7 +541,6 @@ const Reviews = () => {
       </div>
 
       {selectedOrder && selectedFood && (
-
         <div
           className="review-modal-overlay"
           onClick={handleCloseReview}
@@ -589,27 +548,19 @@ const Reviews = () => {
 
           <div
             className="review-modal"
-            onClick={(event) =>
-              event.stopPropagation()
-            }
+            onClick={(event) => event.stopPropagation()}
           >
 
             <div className="review-modal-header">
 
               <div>
+                <p>SHARE YOUR EXPERIENCE</p>
 
-                <p>
-                  SHARE YOUR EXPERIENCE
-                </p>
-
-                <h2>
-                  Write a Review
-                </h2>
+                <h2>Write a Review</h2>
 
                 <strong>
                   {getFoodName(selectedFood)}
                 </strong>
-
               </div>
 
               <button
@@ -626,33 +577,23 @@ const Reviews = () => {
 
               <div className="rating-section">
 
-                <label>
-                  Your Rating
-                </label>
+                <label>Your Rating</label>
 
                 <div className="rating-stars">
-
-                  {[1, 2, 3, 4, 5].map(
-                    (star) => (
-
-                      <button
-                        type="button"
-                        key={star}
-                        className={
-                          star <= rating
-                            ? "rating-star active"
-                            : "rating-star"
-                        }
-                        onClick={() =>
-                          setRating(star)
-                        }
-                      >
-                        ★
-                      </button>
-
-                    )
-                  )}
-
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      type="button"
+                      key={star}
+                      className={
+                        star <= rating
+                          ? "rating-star active"
+                          : "rating-star"
+                      }
+                      onClick={() => setRating(star)}
+                    >
+                      ★
+                    </button>
+                  ))}
                 </div>
 
                 <span className="rating-text">
@@ -671,9 +612,7 @@ const Reviews = () => {
                   id="review-comment"
                   value={comment}
                   onChange={(event) =>
-                    setComment(
-                      event.target.value
-                    )
+                    setComment(event.target.value)
                   }
                   placeholder="Tell us about your food and experience..."
                   rows="5"
@@ -702,7 +641,6 @@ const Reviews = () => {
           </div>
 
         </div>
-
       )}
 
     </div>
